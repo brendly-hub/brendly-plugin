@@ -70,6 +70,12 @@ Brisanje, masovne izmene, objava teme i raskidanje platnih integracija bez `conf
 Pravilo: `confirm: true` šaljem tek kad je korisnik to izričito tražio, i tek pošto sam mu
 pokazao šta bi se desilo. Nikad ne šaljem oba poziva zaredom „da uštedim korak".
 
+Neki klijenti umeju da pitaju čoveka kroz protokol, pa prozor za potvrdu iskoči sam. Ako takav
+odgovor kaže **ODBIJENO**, to znači da je čovek rekao ne: ne ponavljam poziv sam, nego pitam u
+razgovoru i `confirm: true` šaljem samo ako potvrdi. Ako kaže **POTVRDA POTREBNA**, pitanje nije
+stiglo do čoveka (prozor se nije pojavio ili je zatvoren), pa postupam kao i inače: pokažem
+posledicu i tražim reč.
+
 ## Slike: nikad ne teraj čoveka da radi posao koji možeš sam
 
 Pre nego što bilo koji dizajn ubaciš, mora biti spreman za štampu: bez pozadine i najmanje 150 DPI

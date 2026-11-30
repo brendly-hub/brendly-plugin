@@ -1,6 +1,6 @@
 ---
 name: brendly-katalog
-description: Rad sa Brendly katalogom preko MCP-a - pravljenje i priprema dizajna za štampu, kreiranje proizvoda od dizajna, tipovi proizvoda, boje, veličine, cene i cenovne grupe, kategorije, objava, mockup slike i galerija dizajna. Koristi za "napravi dizajn", "napravi kolekciju", "napravi proizvode", "dodaj dizajn na majicu", "ovaj dizajn je mutan", "podigni cene", "objavi proizvode", "dodaj kategoriju", "koje boje ima ovaj tip", "koliko ima zaliha", "obriši proizvode".
+description: Rad sa Brendly katalogom preko MCP-a - pravljenje i priprema dizajna za štampu, kreiranje proizvoda od dizajna, tipovi proizvoda, boje, veličine, cene i cenovne grupe, kategorije, objava, mockup slike i galerija dizajna. Koristi za "napravi dizajn", "napravi kolekciju", "napravi proizvode", "dodaj dizajn na majicu", "ovaj dizajn je mutan", "podigni cene", "objavi proizvode", "dodaj kategoriju", "koje boje ima ovaj tip", "koliko ima zaliha", "obriši proizvode", "prebaci na DTF", "promeni štampu", "DTG ili DTF".
 ---
 
 # Brendly: katalog
@@ -30,14 +30,30 @@ brendly_products_write action:"create"  { productTypeId, name, designs, ... }
 brendly_products_read action:"job"     { jobId }        -> praćenje
 ```
 
-Obavezni su samo **`productTypeId`, `name` i `designs`**. Boje, cene, kategorije i tip štampe
-backend izvodi sam iz tipa proizvoda - ne šaljem ih osim ako korisnik traži drugačije.
+Obavezni su samo **`productTypeId`, `name` i `designs`**. Boje, cene i kategorije backend
+izvodi sam iz tipa proizvoda - ne šaljem ih osim ako korisnik traži drugačije. Tip štampe je
+izuzetak kad tip proizvoda nudi više vrsta štampe: tada pitam, vidi „Tip štampe" ispod.
 
 - Do **200 proizvoda po pozivu**, kroz `products` niz.
 - Posao je asinhron, oko 8 sekundi po proizvodu. `create` čeka do 180 sekundi pa vrati
   `jobId`; dalje se prati sa `action:"job"`. `waitSeconds: 0` vraća odmah.
 - **Ponovljen naziv na istom tipu daje `SKIPPED`, ne duplikat.** Dedup gleda naziv **i** tip,
   pa isti naziv na drugom tipu proizvoda prolazi kao nov proizvod.
+- **DTF proverava platforma, ne ja.** Proizvod na DTF-u čiji je dizajn premale rezolucije za
+  otisak (ispod 100 DPI, isto pravilo kao u editoru) platforma ne napravi: stavka je `SKIPPED`, a
+  razlog i šta da se uradi stoje u `error`. Ostali proizvodi iz posla se prave. Niska rezolucija
+  (ispod 150 DPI) ne zaustavlja proizvod nego stoji u `warnings` uz napravljenu stavku. U `warnings`
+  su i nalazi iz piksela, isti kao u editoru: pozadina do ivica slike, bela na svetloj boji
+  proizvoda, meka senka ili sjaj, pretanke linije; i oni samo upozoravaju. U izveštaju
+  korisniku navedi i jedno i drugo, zbirno po razlogu, i ponudi popravku (manji dizajn na proizvodu
+  ili veća slika); proizvode ne pravim ponovo dok korisnik ne kaže. Isto važi za izmenu dizajna ili
+  rasporeda na DTF proizvodu (`update` sa `designs` ili `designPlacement`): premala rezolucija daje
+  `SKIPPED` i ništa se ne menja. Gleda se ceo proizvod posle izmene, kao u editoru, pa izmenu
+  zaustavlja i slab dizajn na strani koju izmena ne dira; tada korisniku kažem koja strana je u
+  pitanju. Izmena samo boja, cena ili teksta ne proverava rezoluciju; izmena boja daje nalaze iz
+  piksela (npr. belu na novoj svetloj boji) u `warnings`, bez zaustavljanja. Kad sam zadam
+  `geometry` umesto rasporeda, platforma veruje zadatoj širini slike, pa geometriju prepisujem samo
+  sa proizvoda koji ima istu sliku.
 - Dizajn ide kao `imageUrl`, `imageBase64` ili `fileAssetId`. Kako sliku dovesti u galeriju:
   vidi odeljak o slikama u skillu `brendly-mcp`. `fileAssetId` je najjeftiniji put.
 - `imageBase64` ima smisla samo kad bajtove daje alat (kod pročita fajl ili ga napravi). Base64
@@ -48,6 +64,74 @@ backend izvodi sam iz tipa proizvoda - ne šaljem ih osim ako korisnik traži dr
 
 Posle posla proverim rezultat: `action:"preview"` vrati mockup **kao sliku** u odgovoru
 (oko 1.500 tokena), pa vidim da li dizajn stoji kako treba.
+
+### Tip štampe (DTG ili DTF)
+
+Majice i duksevi se mogu štampati na dva načina, a izbor menja izgled otiska i cenu. To je
+odluka prodavca, pa je ne donosim umesto njega, ni zato što je jedna vrsta jeftinija.
+
+1. **Šta tip nudi.** Iz `brendly_catalog product_type`: ponuđene vrste su one iz `vrsteStampe`
+   delova (spojeno sa svih delova); tu su samo vrste koje se zaista štampaju. Bazne cene su u
+   `cenePoVrstiStampe`, po id-u vrste, samo za te vrste. Ako je ponuđena samo jedna vrsta, ne
+   šaljem `printTypeId` i ne pitam ništa.
+2. **Kada pitam.** Tip nudi više vrsta, a korisnik nije rekao koju: **pitam jednom, pre
+   pripreme dizajna**, jer DTF ima i svoje provere u pripremi (vidi „Priprema pre ubacivanja").
+   Izbor važi do kraja razgovora, i za sledeće poslove, dok ga korisnik ne promeni, ali samo na
+   tipovima koji ga nude; tip sa jednom vrstom radim u njoj i to kažem u izveštaju, a tip sa
+   više drugih vrsta pitam. Ne pitam
+   kad je korisnik već rekao vrstu, ni kod „napravi isto kao X" (korak 5).
+3. **Šta kažem.** Kratku razliku i bazne cene iz `cenePoVrstiStampe`, u valuti tržišta. Iznose
+   ne pišem iz glave. Cenu dajem za boje koje je korisnik izabrao, i najnižu kao „od" kad se
+   razlikuje po veličini ili kad boje nije zadao. Na primer:
+
+   > Ovaj proizvod može da se štampa na dva načina:
+   > - **DTG**, direktna štampa na tkaninu: mekan otisak, dobar za svetle boje i fotografije.
+   >   Bazna cena {DTG za izabrane boje}.
+   > - **DTF**, transfer folija presovana na tkaninu: jarke boje i na tamnim majicama, samo
+   >   velika štampa (i mali otisak se naplaćuje kao veliki). Bazna cena {DTF za izabrane boje}.
+   >
+   > Prodajna cena je bazna plus tvoja zarada, pa razlika u baznoj ide u cenu za kupca. Ako si
+   > zadao tačnu prodajnu cenu, razlika menja tvoju zaradu.
+   > Koju štampu da koristim?
+
+   Kad posao ima više tipova proizvoda, i dalje je jedno pitanje, sa rasponom po vrsti („DTG od
+   X do Y"); cene po tipu dajem tek ako ih traži. Za druge vrste štampe (npr. sublimacija)
+   koristim samo naziv iz `vrsteStampe`, bez opisa koji nemam.
+4. **Šta šaljem.** Izabranu vrstu kao `printTypeId`. Ako je korisnik tražio vrstu koju neki
+   tip ne nudi, te proizvode ne pravim nego mu kažem koje vrste taj tip nudi i pitam. Kad kaže
+   da mu je svejedno, ili traži da radim bez pitanja, ne šaljem `printTypeId`: ostaje
+   podrazumevana (`defaultPrintTypeId`), i u izveštaju kažem koja je.
+5. **„Napravi isto kao X".** Uzimam tip štampe sa X (`printTypeId` iz `products_read get`) ako
+   ga novi tip proizvoda nudi, i u izveštaju kažem koji. Ako ga X nema ili ga novi tip ne nudi,
+   pitam kao u koraku 2, osim kad novi tip nudi samo jednu vrstu (korak 1).
+
+### Promena štampe postojećih proizvoda
+
+```
+brendly_print_types_read  action:"preview" { productIds, printTypeId }   -> šta se menja, nove bazne, šta se preskače
+brendly_print_types_write action:"change"  { productIds, printTypeId, confirm: true }
+```
+
+Važi i za jedan proizvod i za ceo katalog („prebaci sve majice na DTF"): `productIds` iz
+`brendly_products_read list`/`names`, do 2.000 po pozivu (MCP sam deli na pakete od 400).
+
+1. **Uvek prvo `preview`** sa ciljnim `printTypeId` (id iz `vrsteStampe` u odgovoru). On kaže po
+   tipu proizvoda koliko proizvoda prelazi (`menja`), koliko već jeste (`vecJe`), koje se
+   preskače i zašto (`preskace`, po razlogu: broj i do 20 id-jeva), i kako se menja bazna cena po grupi boja i veličina
+   (`baznaCena`). Proizvodi koje platforma nije našla u prodavnici su u `nisuNadjeni`. Na DTF ne
+   prelazi dizajn premale rezolucije (razlog je u `preskace`), a niska rezolucija je u
+   `upozorenja`: ti proizvodi prelaze, ali otisak može biti mek.
+2. **Jedno zbirno pitanje**, ne po proizvodu: koliko prelazi, koliko se preskače i najčešći
+   razlog, koliko prelazi uz upozorenje, koliko nije nađeno i kako se menja bazna. **Prodajne cene se ne menjaju**; menja
+   se bazna, pa i zarada. Ako je bazna veća od prodajne cene, platforma taj proizvod preskače:
+   ponudi da prvo podigneš cene (`brendly_products_bulk update_prices`) pa ponoviš.
+3. **`change`** šalje samo proizvode koji prelaze, posle upisa čita tip nazad i vraća `potvrdjeno`.
+   Mockupi se ne prave ponovo, otisak ostaje isti. U izveštaju korisniku navedi i ono što nije
+   promenjeno: `preskoceno` (po razlogu), `vecJe`, `neNudi` (tip proizvoda nema tu štampu),
+   `nisuNadjeni`, `nepotvrdjeni`, i promenjene proizvode sa `upozorenja`. Ako odgovor ima `prekid` ili `nepoznatIshod`, reci šta je upisano
+   i ponovi isti poziv: proizvodi koji su već na cilju se samo preskoče.
+4. Proizvod koji je kupac sam sastavio, proizvod koji meša vrste štampe i tip koji ciljnu vrstu
+   ne nudi platforma preskače sama; razlog je u odgovoru, ne pogađam ga.
 
 ## Dizajni: odakle dolaze i kako se pripremaju za štampu
 
@@ -122,6 +206,14 @@ Pročitaj zonu štampe iz `brendly_catalog product_type` (`referentnaZonaMm` i
    da je fotografija sačuvana kao PNG** (za fotografiju bez providnosti koristi JPG, višestruko je
    manji). Tvrda granica rendera je 50 MB i 200 MP, preko toga posao odmah pada.
 6. **Proveri ponovo** veličinu i providnost, pa tek onda ubaci u galeriju.
+
+Kad je izabran DTF, rezoluciju na proizvodu proverava i platforma (ispod 100 DPI proizvod ne
+nastaje), ali dizajn pripremam tako da do toga ne dođe. Pre ubacivanja pogledam još tri stvari. Pri
+kreiranju i izmeni dizajna, rasporeda ili boja platforma i za njih samo upozori, kad je proizvod već
+napravljen, a pri prelasku postojećih proizvoda na DTF ih ne proverava. DTF ne štampa poluprovidno: meka senka ili sjaj izlaze kao puna površina ili prašnjav
+obod, pa ih uklonim ili pretvorim u tačkice. Linije tanje od oko 0,6 mm na otisku mogu da otpadnu
+pri pranju. Bela u motivu se na beloj ili skoro beloj boji proizvoda vidi kao sjajna površina.
+Šta ne mogu da sredim bez menjanja dizajna, kažem korisniku i pitam.
 
 Korisniku javi samo ishod, jednom rečenicom („dizajn je uvećan i uklonjena mu je pozadina").
 Pitaj ga samo kada priprema nije moguća: na primer kada povezani alat nema uvećanje, a slika je
