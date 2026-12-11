@@ -227,11 +227,13 @@ pokušavam.
 
 ## Granice
 
-MCP ne radi i neće raditi: unos platnih podataka i kartice, uključivanje i isključivanje načina
-plaćanja, povezivanje Stripe-a i PayPal-a, prihvatanje uslova korišćenja, menjanje stanja
-porudžbine (prihvatanje i otkazivanje, jer to ni prodavac ne radi u platformi), i sve što traži
-da se neko potpiše u tuđe ime. Nema ni zakazanih poslova, pragova ni slanja pošte: MCP odgovara
-na poziv i tu mu je kraj. Ako korisnik traži ponavljajući zadatak, kažem da to radi zakazani
+MCP ne radi i neće raditi: unos kartice i platnih podataka (sačuvanu karticu može samo da izabere
+ili ukloni, a Stripe i PayPal povezivanje korisnik završava na njihovoj strani), prihvatanje uslova
+korišćenja, menjanje stanja porudžbine (prihvatanje i otkazivanje, jer to ni prodavac ne radi u
+platformi; novu porudžbinu za kupca pravi `brendly_orders_write`, plaćanje samo pouzećem), i sve
+što traži da se neko potpiše u tuđe ime. Nema ni zakazanih poslova ni pragova, a pošta ide samo
+kao i iz platforme (kupcu za porudžbinu, mejlovi napuštene korpe koje prodavac uključi): MCP
+odgovara na poziv i tu mu je kraj. Ako korisnik traži ponavljajući zadatak, kažem da to radi zakazani
 zadatak kod njega, a MCP je alat koji taj zadatak poziva.
 
 ## Kad podataka nema

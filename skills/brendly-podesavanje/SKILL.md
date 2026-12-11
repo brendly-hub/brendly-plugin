@@ -38,7 +38,7 @@ Plugin nosi i vezu i uputstva. Ako je plugin instaliran a alatki nema, treba jo�
 2. Iz liste izabere **brendly**, pa **Authenticate**.
 3. Otvara se Brendly stranica: prijavi se kao i inače i klikne **Dozvoli**.
 
-Ako plugin nije instaliran:
+Ako plugin nije instaliran, a korisnik želi plugin (sam ga ne instaliram; on kuca ove komande):
 
 ```text
 /plugin marketplace add brendly-hub/brendly-plugin

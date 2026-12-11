@@ -93,9 +93,9 @@ U polje za poruku unesi, jednu po jednu:
 claude mcp add --transport http brendly https://mcp.brendly.rs/mcp
 ```
 
-Radi isto kao i konektor u aplikaciji. Pri prvom razgovoru Claude sam ponudi da uputstva
-instalira kao skillove na tvoj računar (jednom, uz tvoju potvrdu), pa dalje radi isto kao sa
-pluginom.
+Radi isto kao i konektor u aplikaciji: uputstva Claude čita sa servera kad zatrebaju. Ako
+želiš da ih ima i kao skillove na svom računaru, traži to od njega; pre upisa kaže šta će i gde
+upisati, i upisuje tek kad potvrdiš. Sam to ne nudi i ne radi.
 
 </details>
 

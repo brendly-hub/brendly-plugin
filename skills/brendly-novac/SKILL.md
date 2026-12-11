@@ -5,7 +5,26 @@ description: Brojke i novac u Brendly prodavnici preko MCP-a - promet i zarada p
 
 # Brendly: brojke i novac
 
-Sve je čitanje, osim zahteva za isplatu. Porudžbine se ne menjaju kroz MCP.
+Sve je čitanje, osim zahteva za isplatu i nove porudžbine za kupca. Postojeće porudžbine se
+ne menjaju kroz MCP (prihvatanje i otkazivanje radi admin).
+
+## Nova porudžbina za kupca
+
+Kad dizajner dobije porudžbinu van izloga (Instagram, telefon), pravim je sa
+`brendly_orders_write`, isto kao da je kupac poručio na izlogu: ista korpa, cene, popusti,
+poštarina i pravila, i kupac dobija isti mejl.
+
+1. Proizvod, boju i veličinu nađem kroz `brendly_products_read` (boja i veličina mogu po nazivu).
+2. Od korisnika uzmem: ime, prezime, telefon, mejl kupca i adresu (ulica, broj, grad, poštanski
+   broj). Šta fali, pitam; ne izmišljam.
+3. Prvo poziv bez `confirm`: dobijem pregled sa stavkama, poštarinom i ukupnim iznosom i pokažem
+   ga korisniku. Tek na njegovo „da" ponovim sa `confirm:true`.
+4. Ako odgovor nije stigao, ne ponavljam naslepo: prvo `brendly_orders list`, jer ponovljen
+   poziv pravi drugu porudžbinu.
+
+Granice: samo verifikovana prodavnica (svi koraci iz „Moj Brendly"), plaćanje samo pouzećem
+(karticu kupac unosi sam, pa EU porudžbine idu kroz platformu), BoxNow paketomat ne (bira se
+na mapi). HP paketomat da: šifra iz `brendly_orders hp_lockers`.
 
 ## Odakle koji broj dolazi
 
@@ -16,6 +35,7 @@ Sve je čitanje, osim zahteva za isplatu. Porudžbine se ne menjaju kroz MCP.
 | učinak popusta i promo kodova | `brendly_analytics promo_report` |
 | marža celog kataloga po tipu i boji | `brendly_products_bulk margin_summary` |
 | porudžbine, sadržaj, stanja, kupci | `brendly_orders list` |
+| nova porudžbina za kupca | `brendly_orders_write` (pregled, pa `confirm:true`) |
 | povrati i reklamacije | `brendly_returned_products`, razlog je u punom zapisu porudžbine |
 | napuštene korpe | `brendly_abandoned_checkouts_read` |
 | stanje računa i dug | `brendly_shop_read balance` / `debt` |

@@ -1,6 +1,6 @@
 # Privacy Policy: Brendly plugin for Claude
 
-**Last updated:** 23 September 2026
+**Last updated:** 11 December 2026
 
 This policy explains what the Brendly plugin and the Brendly MCP server (`https://mcp.brendly.rs`)
 collect, why, how long it is kept, and what your rights are. It covers only the plugin and its
@@ -24,6 +24,32 @@ The plugin lets Claude act on your Brendly seller account on your behalf: readin
 products, designs, categories, prices, storefront themes, discounts, orders, payouts and settings.
 It performs only actions you can already perform yourself in the Brendly web application.
 
+Some of those actions are lasting, involve money or reach other people. The server instructs
+Claude to make changes only when you ask. Every deletion, a payout request, removing a payment
+option, a new order and a direct API call first show what will happen and are carried out only
+after you confirm. The tools can:
+
+- **Delete:** products, product photos, categories, discounts, promo codes, files, a shop, payment
+  options and saved cards, WooCommerce settings and mappings, links between shops.
+- **Publish:** products, a storefront theme, or the whole shop (and take them down again).
+- **Send:** an order you create for a buyer sends that buyer the same email as a storefront order;
+  abandoned-cart reminder emails to buyers can be turned on and set up; a verification email to
+  your own address; feedback you choose to send to the Brendly team.
+- **Money:** request a payout of your available earnings; choose or remove a saved card; add or
+  remove payment options; connect or disconnect Stripe and PayPal.
+- **Access:** connect or disconnect shops from one another, create a WooCommerce webhook secret,
+  connect or remove Google Tag Manager, change how the shop uses the platform, change your
+  account details used on invoices and payouts, including the links to your POS and Minimax
+  accounts.
+- **Themes:** delete a storefront theme or remove pages and sections from its draft.
+- **Direct API calls:** a general tool can send a change to any Brendly platform endpoint that the
+  other tools do not cover, except saving a card. It is always treated as destructive and asks first.
+
+If you ask for it, and only then, Claude Code or Cowork can also save the plugin's instructions
+as skill files in your own skills folder. That is a lasting change to your files: Claude tells you
+what will be written and where, and writes only after you agree. You remove them by deleting
+those folders.
+
 The plugin has two parts:
 
 - **Instructions (skills)** bundled with the plugin. These are static text files. They send
@@ -37,11 +63,16 @@ We want to be explicit about this, because it is the question people ask first.
 
 - **We do not receive or store your conversation with Claude.** Your prompts, Claude's replies,
   attachments and conversation history are not sent to our server and are not stored by us.
-- **We do not log the arguments of tool calls.** What you asked Claude to write into a product or
-  a theme is sent to the Brendly platform to be applied, but it is not written into our logs.
+- **We do not log the arguments of successful tool calls.** What you asked Claude to write into a
+  product or a theme is sent to the Brendly platform to be applied, but it is not written into our
+  logs. When a call fails or is blocked, the first 300 characters of the error message are kept
+  (see section 4); that message can name the path, fields or part of the values the call carried.
 - **We never receive your password.** You sign in on the Brendly platform itself. Neither Claude
   nor this plugin ever sees your password.
-- **We do not receive payment card data.** Payment setup happens in the Brendly platform.
+- **We do not receive payment card data.** You enter a card only in the Brendly platform. Claude
+  sees your saved cards only by type and last four digits, and can choose or remove one. The server
+  removes the card number and expiry date from what the platform returns, so they are never passed
+  on to Claude, and none of it is stored by us.
 - **We do not sell or rent personal data, and we do not use it for advertising or profiling.**
 - **We do not read Claude's memory, chat history, conversation summaries or your uploaded files.**
 
@@ -53,7 +84,7 @@ We want to be explicit about this, because it is the question people ask first.
 | **OAuth records**: registered client applications, and hashed authorization codes, access tokens and refresh tokens | To run the sign-in flow securely | Authorization codes 5 minutes, access tokens 1 hour, refresh tokens rotated on every use; all deleted automatically once expired |
 | **Connection record**: the name and version of the MCP client you connect with, the capabilities it declares, and the protocol version | To keep a long-running task working across restarts and to stay compatible with different clients | Deleted after a period of inactivity |
 | **Activity log**: for each tool call, which tool and action ran, which market and shop it concerned, whether it succeeded, how long it took, and your user id and username | Security, abuse prevention, and diagnosing failures | See section 5 |
-| **Error text**: when a call fails or is blocked, up to the first 300 characters of the resulting error message | To diagnose what went wrong | See section 5 |
+| **Error text**: when a call fails or is blocked, up to the first 300 characters of the resulting error message, which can include the path, field names or part of the values of that call | To diagnose what went wrong | See section 5 |
 | **Feedback**, only when you ask Claude to send it: your message in your own words, Claude's short description of the situation, and the metadata (not the content) of your last 15 tool calls | To act on problems and requests you report to us | See section 5 |
 | **Upload records**: a short-lived token and file metadata when you upload an image through the browser | To complete the upload | Expires shortly after the upload |
 
