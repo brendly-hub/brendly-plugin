@@ -102,8 +102,8 @@ Everything else listed in section 4 is deleted automatically, on the schedule sh
 
 ## 6. Where your data is held
 
-The server and its database run on Amazon Web Services in the European Union (Frankfurt,
-`eu-central-1`). Data is not transferred outside the EU by us.
+The server and its database are hosted on Amazon Web Services in Frankfurt, Germany
+(`eu-central-1`).
 
 ## 7. Other parties involved
 
