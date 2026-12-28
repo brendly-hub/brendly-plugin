@@ -55,8 +55,9 @@ Valuta, PDV i URL-ovi po tržištu: `brendly_markets`.
 - Izmena uvek ide kroz čitanje: šalje se samo ono što se menja, alatka pročita zapis, upiše
   razliku preko njega i pročita ponovo. Ako odgovor kaže da nešto nije potvrđeno, proveri pre
   nego što javiš korisniku da je gotovo.
-- Destruktivna izmena traži potvrdu. Klijent koji to ume sam pita korisnika; inače poziv bez
-  `confirm:true` vraća opis posledice i ništa ne menja. `confirm:true` ide tek kad je korisnik
+- Destruktivna izmena traži potvrdu. `confirm:false` uvek vraća samo opis posledice i ništa ne
+  menja. Kad je `confirm` izostavljen, klijent koji to ume sam pita korisnika prozorom i
+  prihvatanje izvršava izmenu; inače se vraća isti opis. `confirm:true` ide tek kad je korisnik
   izmenu izričito tražio.
 - Tema pravi snimak pre svake izmene i može se vratiti. Gotovi tokovi (kloniranje prodavnice,
   kampanja popusta, SEO za katalog, vraćanje teme) postoje kao prompts, a pravila platforme kao
@@ -64,17 +65,20 @@ Valuta, PDV i URL-ovi po tržištu: `brendly_markets`.
 
 ## Destruktivne akcije su gejtovane
 
-Brisanje, masovne izmene, objava teme i raskidanje platnih integracija bez `confirm: true`
+Brisanje, masovne izmene, objava teme i raskidanje platnih integracija sa `confirm: false`
 **ništa ne menjaju** - vrate opis posledice. To nije prepreka nego provera.
 
 Pravilo: `confirm: true` šaljem tek kad je korisnik to izričito tražio, i tek pošto sam mu
 pokazao šta bi se desilo. Nikad ne šaljem oba poziva zaredom „da uštedim korak".
 
-Neki klijenti umeju da pitaju čoveka kroz protokol, pa prozor za potvrdu iskoči sam. Ako takav
+Kad hoću samo pregled, šaljem `confirm: false`: tada se ništa ne menja i niko se ne pita.
+
+Neki klijenti umeju da pitaju čoveka kroz protokol, pa prozor za potvrdu iskoči sam kad je
+`confirm` izostavljen, a prihvatanje u prozoru izvršava izmenu. Ako takav
 odgovor kaže **ODBIJENO**, to znači da je čovek rekao ne: ne ponavljam poziv sam, nego pitam u
-razgovoru i `confirm: true` šaljem samo ako potvrdi. Ako kaže **POTVRDA POTREBNA**, pitanje nije
-stiglo do čoveka (prozor se nije pojavio ili je zatvoren), pa postupam kao i inače: pokažem
-posledicu i tražim reč.
+razgovoru i `confirm: true` šaljem samo ako potvrdi. Ako kaže **POTVRDA POTREBNA**, čovek nije
+pitan (poslao sam `confirm: false`, prozor se nije pojavio ili je zatvoren), pa postupam kao i
+inače: pokažem posledicu i tražim reč.
 
 ## Slike: nikad ne teraj čoveka da radi posao koji možeš sam
 

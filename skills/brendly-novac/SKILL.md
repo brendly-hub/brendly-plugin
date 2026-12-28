@@ -17,7 +17,7 @@ poštarina i pravila, i kupac dobija isti mejl.
 1. Proizvod, boju i veličinu nađem kroz `brendly_products_read` (boja i veličina mogu po nazivu).
 2. Od korisnika uzmem: ime, prezime, telefon, mejl kupca i adresu (ulica, broj, grad, poštanski
    broj). Šta fali, pitam; ne izmišljam.
-3. Prvo poziv bez `confirm`: dobijem pregled sa stavkama, poštarinom i ukupnim iznosom i pokažem
+3. Prvo poziv sa `confirm:false`: dobijem pregled sa stavkama, poštarinom i ukupnim iznosom i pokažem
    ga korisniku. Tek na njegovo „da" ponovim sa `confirm:true`.
 4. Ako odgovor nije stigao, ne ponavljam naslepo: prvo `brendly_orders list`, jer ponovljen
    poziv pravi drugu porudžbinu.
